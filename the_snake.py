@@ -21,7 +21,9 @@ SNAKE_COLOR = (0, 255, 0)
 SPEED = 10
 
 pygame.init()
-screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
+screen = pygame.display.set_mode(
+    (SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32
+)
 pygame.display.set_caption('Змейка')
 clock = pygame.time.Clock()
 
@@ -47,7 +49,7 @@ class Apple(GameObject):
     """Класс яблока."""
 
     def __init__(self, body_color=APPLE_COLOR):
-        """Инициализирует яблоко и ставит его в случайную позицию."""
+        """Инициализирует яблоко в случайной позиции."""
         super().__init__(body_color=body_color)
         self.randomize_position()
 
@@ -73,15 +75,16 @@ class Snake(GameObject):
     """Класс змейки."""
 
     def __init__(self, body_color=SNAKE_COLOR):
-        """Инициализирует змейку и сбрасывает её в стартовое состояние."""
+        """Инициализирует змейку и сбрасывает её."""
         super().__init__(body_color=body_color)
         self.reset()
 
     def reset(self):
         """Сбрасывает змейку в начальное состояние."""
         self.length = 1
-        self.positions = [(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)]
-        self.position = self.positions[0]
+        start = (SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2)
+        self.positions = [start]
+        self.position = start
         self.direction = choice((UP, DOWN, LEFT, RIGHT))
         self.next_direction = None
         self.last = None
@@ -115,19 +118,25 @@ class Snake(GameObject):
             self.last = None
 
     def draw(self):
-        """Отрисовывает тело, голову и стирает хвост змейки."""
+        """Отрисовывает тело, голову и стирает хвост."""
         for position in self.positions[:-1]:
             rect = pygame.Rect(position, (GRID_SIZE, GRID_SIZE))
             pygame.draw.rect(screen, self.body_color, rect)
             pygame.draw.rect(screen, BORDER_COLOR, rect, 1)
 
-        head_rect = pygame.Rect(self.positions[0], (GRID_SIZE, GRID_SIZE))
+        head_rect = pygame.Rect(
+            self.positions[0], (GRID_SIZE, GRID_SIZE)
+        )
         pygame.draw.rect(screen, self.body_color, head_rect)
         pygame.draw.rect(screen, BORDER_COLOR, head_rect, 1)
 
         if self.last:
-            last_rect = pygame.Rect(self.last, (GRID_SIZE, GRID_SIZE))
-            pygame.draw.rect(screen, BOARD_BACKGROUND_COLOR, last_rect)
+            last_rect = pygame.Rect(
+                self.last, (GRID_SIZE, GRID_SIZE)
+            )
+            pygame.draw.rect(
+                screen, BOARD_BACKGROUND_COLOR, last_rect
+            )
 
 
 def handle_keys(game_object):
@@ -144,10 +153,10 @@ def handle_keys(game_object):
         if event.type == pygame.QUIT:
             pygame.quit()
             raise SystemExit
-        if event.type == pygame.KEYDOWN and event.key in key_directions:
-            new_direction = key_directions[event.key]
-            if new_direction != opposite[game_object.direction]:
-                game_object.next_direction = new_direction
+        if event.type == pygame.KEYDOWN:
+            new_dir = key_directions.get(event.key)
+            if new_dir and new_dir != opposite[game_object.direction]:
+                game_object.next_direction = new_dir
 
 
 def main():
@@ -163,10 +172,11 @@ def main():
         snake.update_direction()
         snake.move()
 
-        if snake.get_head_position() == apple.position:
+        head = snake.get_head_position()
+        if head == apple.position:
             snake.length += 1
             apple.randomize_position(snake.positions)
-        elif snake.get_head_position() in snake.positions[1:]:
+        elif head in snake.positions[1:]:
             snake.reset()
             screen.fill(BOARD_BACKGROUND_COLOR)
 
